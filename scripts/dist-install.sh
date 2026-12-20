@@ -56,7 +56,9 @@ install_files() {
 }
 
 check_libraries() {
-    missing=$(ldd "$PREFIX/bin/clipy" 2>/dev/null | awk '/not found/ {print $1}')
+    # Only "lib.so => not found" is a missing library: on glibc older than 2.39, ldd also reports
+    # a "weak version" not found, which the binary does without.
+    missing=$(ldd "$PREFIX/bin/clipy" 2>/dev/null | awk '/=> not found/ {print $1}')
     # Loaded at run time, so ldd does not list it.
     if ! ldconfig -p 2>/dev/null | grep -q 'libayatana-appindicator3\.so\.1'; then
         missing="$missing libayatana-appindicator3.so.1"
