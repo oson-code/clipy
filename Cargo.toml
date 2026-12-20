@@ -6,6 +6,7 @@ rust-version = "1.90"
 description = "Clipboard extension app for Linux, a port of Clipy for macOS"
 authors = ["imirsaburov <imirsaburov@gmail.com>"]
 license = "MIT"
+repository = "https://github.com/oson-code/clipy"
 readme = "README.md"
 
 [dependencies]

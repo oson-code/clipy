@@ -20,6 +20,7 @@ DIST=dist
 field() { sed -n "s/^$1 = \"\(.*\)\"/\1/p" Cargo.toml | head -1; }
 VERSION="$(field version)"
 DESCRIPTION="$(field description)"
+HOMEPAGE="$(field repository)"
 MAINTAINER="$(sed -n 's/^authors = \["\([^"]*\)".*/\1/p' Cargo.toml)"
 ARCH="$(dpkg --print-architecture)"
 MACHINE="$(uname -m)"
@@ -51,10 +52,35 @@ stage() {
         "gnome-extension/$UUID/stylesheet.css" "$ext/"
 }
 
+# The licenses, as Debian policy wants them in /usr/share/doc/clipy/copyright, in the
+# machine-readable format. LICENSE and LICENSE-Clipy are the same MIT text with different holders.
+copyright() {
+    holder() { sed -n 's/^Copyright (c) //p' "$1"; }
+    cat <<EOF
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: clipy
+Source: $HOMEPAGE
+
+Files: *
+Copyright: $(holder LICENSE)
+License: MIT
+
+Files: usr/share/icons/*
+Copyright: $(holder resources/icons/LICENSE-Clipy)
+License: MIT
+Comment: From Clipy for macOS, like the translations built into usr/bin/clipy.
+
+License: MIT
+EOF
+    # Long text is indented, and an empty line is written as " .".
+    sed -n '/^Permission is hereby granted/,/^SOFTWARE\.$/p' LICENSE | sed 's/^$/./; s/^/ /'
+}
+
 build_deb() {
     local root="$WORK/deb" out="$DIST/clipy_${VERSION}_$ARCH.deb"
     stage "$root/usr"
-    install -Dm644 -t "$root/usr/share/doc/clipy" LICENSE resources/icons/LICENSE-Clipy README.md
+    install -Dm644 -t "$root/usr/share/doc/clipy" README.md
+    copyright >"$root/usr/share/doc/clipy/copyright"
     install -d "$root/DEBIAN"
     # The pre-t64 package names: Ubuntu 24.04 and later provide them from the …t64 packages, so
     # the one package installs on 22.04 through 26.04. The AppIndicator library is loaded at
@@ -69,6 +95,7 @@ Depends: libc6 (>= $(glibc_floor)), libgcc-s1, libgtk-3-0 (>= 3.22), libglib2.0-
 Recommends: xdotool
 Section: utils
 Priority: optional
+Homepage: $HOMEPAGE
 Description: $DESCRIPTION
  Clipboard history and snippets in a panel menu and a menu at the mouse
  pointer. On GNOME Wayland, log out and back in after installing, then enable
