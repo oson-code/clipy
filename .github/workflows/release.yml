@@ -36,10 +36,18 @@ jobs:
           curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
           echo "$HOME/.cargo/bin" >>"$GITHUB_PATH"
       - run: make dist
+      # dist/ also holds the packages of earlier versions, committed to the repository: only
+      # this version's go on.
+      - name: Collect this version's packages
+        run: |
+          mkdir packages
+          cd dist
+          cp $(awk '{print $2}' SHA256SUMS) SHA256SUMS INSTALL.md ../packages/
+          ls -l ../packages
       - uses: actions/upload-artifact@v4
         with:
-          name: dist
-          path: dist/
+          name: packages
+          path: packages/
 
   publish:
     needs: build
@@ -55,15 +63,15 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with:
-          name: dist
-          path: dist
+          name: packages
+          path: packages
       - name: Build the APT repository
         env:
           APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
         run: |
           sudo apt-get install -y --no-install-recommends dpkg-dev
           printf '%s\n' "$APT_SIGNING_KEY" | gpg --batch --import
-          scripts/apt-repo.sh site "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}" dist/*.deb
+          scripts/apt-repo.sh site "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}" packages/*.deb
       - name: Add the landing page
         run: |
           cp -r web/. site/
@@ -79,4 +87,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" --title "Clipy ${GITHUB_REF_NAME#v}" --generate-notes \
-            dist/*.deb dist/*.tar.gz dist/SHA256SUMS
+            packages/*.deb packages/*.tar.gz packages/SHA256SUMS
