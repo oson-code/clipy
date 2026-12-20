@@ -1,12 +1,13 @@
-# Pushing a version tag builds the packages, publishes the APT repository on GitHub Pages
-# (https://oson-code.github.io/clipy, see INSTALL.md) and makes a GitHub release with the files:
+# Pushing a version tag builds the packages, makes a GitHub release with them, and publishes the
+# APT repository on GitHub Pages (https://oson-code.github.io/clipy, see web/index.html):
 #   git tag v0.1.0 && git push origin v0.1.0
 # The tag must match the version in Cargo.toml. Set up once, in the repository settings:
 #   Secrets and variables → Actions: APT_SIGNING_KEY, the armored private key that signs the
 #     repository, without a passphrase (gpg --armor --export-secret-keys FINGERPRINT)
 #   Pages → Source: GitHub Actions
 #   Environments → github-pages → Deployment branches and tags: add the tag pattern v*
-# Each release replaces the repository, so it holds only the latest version.
+# The GitHub release does not wait for Pages, so the packages are published even when Pages is
+# not set up. Each release replaces the APT repository, so it holds only the latest version.
 name: Release
 
 on:
@@ -49,11 +50,37 @@ jobs:
           name: packages
           path: packages/
 
-  publish:
+  release:
     needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: packages
+      - name: Make the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          cat >notes.md <<EOF
+          For 64-bit Intel/AMD PCs.
+
+          - **Ubuntu, Linux Mint, Pop!_OS, Debian:** download \`clipy_${version}_amd64.deb\`, then run \`sudo apt install ./clipy_${version}_amd64.deb\`
+          - **For your user only, without sudo:** download \`clipy-${version}-linux-x86_64.tar.gz\`, unpack it and run \`./install.sh\`
+
+          On GNOME Wayland (Ubuntu 24.04 and newer), log out and back in, then run \`gnome-extensions enable clipy@osoncode.uz\`. [INSTALL.md](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/INSTALL.md) has the details. Check the downloads with \`sha256sum -c --ignore-missing SHA256SUMS\`.
+          EOF
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Clipy $version" \
+            --notes "$(cat notes.md)" --generate-notes \
+            packages/*.deb packages/*.tar.gz packages/SHA256SUMS
+
+  pages:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
       pages: write
       id-token: write
     environment:
@@ -82,9 +109,3 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v4
-      - name: Make the GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" --title "Clipy ${GITHUB_REF_NAME#v}" --generate-notes \
-            packages/*.deb packages/*.tar.gz packages/SHA256SUMS
