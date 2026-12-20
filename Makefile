@@ -2,6 +2,7 @@
 #   make install            build and install to $(PREFIX) (use sudo for /usr/local)
 #   make install-extension  install the GNOME Shell extension for the current user
 #   make dist               build the .deb and .tar.gz to share, into dist/ (see INSTALL.md)
+#   make test-dist          install them on clean Ubuntu and Debian containers (needs Docker)
 
 PREFIX ?= /usr/local
 DESTDIR ?=
@@ -12,7 +13,7 @@ EXT_SRC := gnome-extension/$(UUID)
 EXT_USER_DIR := $(HOME)/.local/share/gnome-shell/extensions/$(UUID)
 ICON_SIZES := 16 32 128 256 512
 
-.PHONY: build install uninstall install-extension uninstall-extension dist
+.PHONY: build install uninstall install-extension uninstall-extension dist test-dist
 
 build:
 	cargo build --release
@@ -45,3 +46,6 @@ uninstall-extension:
 
 dist: build
 	scripts/package.sh
+
+test-dist:
+	scripts/test-packages.sh

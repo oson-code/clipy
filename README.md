@@ -58,6 +58,10 @@ dependency comes from the binary's newest non-weak glibc symbol, 2.34 on current
 a build on Ubuntu 26.04 still installs on 22.04. Build on the oldest release you target if that
 changes.
 
+`make test-dist` installs those packages on clean Ubuntu 22.04, 24.04 and 26.04 and Debian 12
+and 13 containers, with apt and with `install.sh`, and checks that `clipy` starts on each. The
+release workflow runs the same checks before it publishes a tag's packages as a GitHub release.
+
 ## Use
 
 | Default shortcut | Action |

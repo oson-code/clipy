@@ -1,5 +1,6 @@
-# Pushing a version tag builds the packages, makes a GitHub release with them, and publishes the
-# APT repository on GitHub Pages (https://oson-code.github.io/clipy, see web/index.html):
+# Pushing a version tag builds the packages, tests them on each release they support, makes a
+# GitHub release with them, and publishes the APT repository on GitHub Pages
+# (https://oson-code.github.io/clipy, see web/index.html):
 #   git tag v0.1.0 && git push origin v0.1.0
 # The tag must match the version in Cargo.toml. Set up once, in the repository settings:
 #   Secrets and variables → Actions: APT_SIGNING_KEY, the armored private key that signs the
@@ -50,8 +51,25 @@ jobs:
           name: packages
           path: packages/
 
-  release:
+  test:
     needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Keep in step with scripts/test-packages.sh.
+        image: ["ubuntu:22.04", "ubuntu:24.04", "ubuntu:26.04", "debian:12", "debian:13"]
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: packages
+      - run: sh scripts/check-package.sh packages
+
+  release:
+    needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -66,7 +84,7 @@ jobs:
         run: |
           version=${GITHUB_REF_NAME#v}
           cat >notes.md <<EOF
-          For 64-bit Intel/AMD PCs.
+          For 64-bit Intel/AMD PCs. Tested to install on Ubuntu 22.04, 24.04 and 26.04, and Debian 12 and 13.
 
           - **Ubuntu, Linux Mint, Pop!_OS, Debian:** download \`clipy_${version}_amd64.deb\`, then run \`sudo apt install ./clipy_${version}_amd64.deb\`
           - **For your user only, without sudo:** download \`clipy-${version}-linux-x86_64.tar.gz\`, unpack it and run \`./install.sh\`
@@ -78,7 +96,7 @@ jobs:
             packages/*.deb packages/*.tar.gz packages/SHA256SUMS
 
   pages:
-    needs: build
+    needs: test
     runs-on: ubuntu-latest
     permissions:
       pages: write
