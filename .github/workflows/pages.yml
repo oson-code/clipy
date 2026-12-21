@@ -1,4 +1,4 @@
-# Publishes the landing page (web/index.html) on GitHub Pages at https://oson-code.github.io/clipy
+# Publishes the landing page (web/index.html) on GitHub Pages at https://clipy.osoncode.uz
 # when it or the app icons change on master, or when run by hand from the Actions tab. The page
 # links to the latest release instead of naming a version, so a release does not need to update it.
 # Set up once, in the repository settings: Pages → Source: GitHub Actions.
