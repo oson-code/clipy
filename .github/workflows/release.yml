@@ -1,14 +1,16 @@
 # Pushing a version tag builds the packages, tests them on each release they support, makes a
-# GitHub release with them, and publishes the APT repository on GitHub Pages
-# (https://oson-code.github.io/clipy, see web/index.html):
+# GitHub release with them, and publishes the landing page (web/index.html) on GitHub Pages at
+# https://oson-code.github.io/clipy:
 #   git tag v0.1.0 && git push origin v0.1.0
-# The tag must match the version in Cargo.toml. Set up once, in the repository settings:
-#   Secrets and variables → Actions: APT_SIGNING_KEY, the armored private key that signs the
-#     repository, without a passphrase (gpg --armor --export-secret-keys FINGERPRINT)
+# The tag must match the version in Cargo.toml. The OSONCODE APT repository
+# (https://github.com/oson-code/apt) takes the .deb from the GitHub release. Set up once, in the
+# repository settings:
 #   Pages → Source: GitHub Actions
 #   Environments → github-pages → Deployment branches and tags: add the tag pattern v*
+#   Secrets and variables → Actions: APT_REPO_TOKEN, optional, to update the APT repository at
+#     once instead of within the hour (see that repository's README)
 # The GitHub release does not wait for Pages, so the packages are published even when Pages is
-# not set up. Each release replaces the APT repository, so it holds only the latest version.
+# not set up.
 name: Release
 
 on:
@@ -94,6 +96,15 @@ jobs:
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Clipy $version" \
             --notes "$(cat notes.md)" --generate-notes \
             packages/*.deb packages/*.tar.gz packages/SHA256SUMS
+      - name: Update the OSONCODE APT repository
+        env:
+          GH_TOKEN: ${{ secrets.APT_REPO_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "No APT_REPO_TOKEN secret: the APT repository picks this release up within the hour."
+            exit 0
+          fi
+          gh api repos/oson-code/apt/dispatches -f event_type=release
 
   pages:
     needs: test
@@ -106,19 +117,9 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v4
-        with:
-          name: packages
-          path: packages
-      - name: Build the APT repository
-        env:
-          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+      - name: Make the landing page
         run: |
-          sudo apt-get install -y --no-install-recommends dpkg-dev
-          printf '%s\n' "$APT_SIGNING_KEY" | gpg --batch --import
-          scripts/apt-repo.sh site "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}" packages/*.deb
-      - name: Add the landing page
-        run: |
+          mkdir site
           cp -r web/. site/
           cp resources/icons/app_256.png site/icon.png
           cp resources/icons/app_32.png site/favicon.png
