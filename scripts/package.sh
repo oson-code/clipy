@@ -3,6 +3,8 @@
 #   clipy_<version>_<arch>.deb               sudo apt install ./clipy_<version>_<arch>.deb
 #   clipy-<version>-linux-<machine>.tar.gz   unpack, then ./install.sh
 #   SHA256SUMS and INSTALL.md
+# They are for this machine's CPU. scripts/dist-docker.sh builds them for another one into the
+# same dist/, and SHA256SUMS then lists both.
 # The packages need the glibc the binary was linked against, so build on the oldest release
 # you target. A build on Ubuntu 26.04 needs glibc 2.34, which Ubuntu 22.04 and Mint 21 have.
 set -euo pipefail
@@ -119,5 +121,6 @@ build_tar() {
 mkdir -p "$DIST"
 built=("$(build_deb)" "$(build_tar)")
 install -m644 INSTALL.md "$DIST/"
-(cd "$DIST" && sha256sum "${built[@]##*/}" >SHA256SUMS)
+# Every CPU's packages of this version, not only the ones just built.
+(cd "$DIST" && sha256sum "clipy_${VERSION}"_*.deb "clipy-$VERSION"-linux-*.tar.gz >SHA256SUMS)
 printf '%s\n' "${built[@]}" "$DIST/SHA256SUMS" "$DIST/INSTALL.md"

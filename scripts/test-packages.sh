@@ -3,6 +3,7 @@
 # .deb with apt and the .tar.gz with install.sh, and starts clipy (run through `make test-dist`,
 # after `make dist`). Needs Docker. The checks are in scripts/check-package.sh.
 #   scripts/test-packages.sh [IMAGE...]     default: the images below
+# ARCH=arm64 tests the arm64 packages, under QEMU emulation on another CPU (make test-dist-arm64).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -10,13 +11,16 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 IMAGES=(ubuntu:22.04 ubuntu:24.04 ubuntu:26.04 debian:12 debian:13)
 [ $# -eq 0 ] || IMAGES=("$@")
 
-LOGS="$ROOT/target/test-packages"
+# Always named: an image pulled for one CPU must not stand in for the other.
+PLATFORM=(--platform "linux/${ARCH:-$(dpkg --print-architecture)}")
+
+LOGS="$ROOT/target/test-packages${ARCH:+-$ARCH}"
 mkdir -p "$LOGS"
 failed=()
 for image in "${IMAGES[@]}"; do
     log="$LOGS/${image//[:\/]/-}.log"
     printf '%-14s ' "$image"
-    if docker run --rm \
+    if docker run --rm "${PLATFORM[@]}" \
         -v "$ROOT/dist:/dist:ro" \
         -v "$ROOT/scripts/check-package.sh:/check-package.sh:ro" \
         "$image" sh /check-package.sh /dist >"$log" 2>&1; then

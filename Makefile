@@ -2,7 +2,9 @@
 #   make install            build and install to $(PREFIX) (use sudo for /usr/local)
 #   make install-extension  install the GNOME Shell extension for the current user
 #   make dist               build the .deb and .tar.gz to share, into dist/ (see INSTALL.md)
+#   make dist-arm64         build the arm64 ones too, in an emulated container (slow, needs Docker)
 #   make test-dist          install them on clean Ubuntu and Debian containers (needs Docker)
+#   make test-dist-arm64    the same for the arm64 packages, emulated
 
 PREFIX ?= /usr/local
 DESTDIR ?=
@@ -13,7 +15,8 @@ EXT_SRC := gnome-extension/$(UUID)
 EXT_USER_DIR := $(HOME)/.local/share/gnome-shell/extensions/$(UUID)
 ICON_SIZES := 16 32 128 256 512
 
-.PHONY: build install uninstall install-extension uninstall-extension dist test-dist
+.PHONY: build install uninstall install-extension uninstall-extension dist dist-arm64 test-dist \
+	test-dist-arm64
 
 build:
 	cargo build --release
@@ -47,5 +50,11 @@ uninstall-extension:
 dist: build
 	scripts/package.sh
 
+dist-arm64:
+	scripts/dist-docker.sh arm64
+
 test-dist:
 	scripts/test-packages.sh
+
+test-dist-arm64:
+	ARCH=arm64 scripts/test-packages.sh

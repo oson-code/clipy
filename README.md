@@ -72,6 +72,11 @@ changes.
 and 13 containers, with apt and with `install.sh`, and checks that `clipy` starts on each. The
 release workflow runs the same checks before it publishes a tag's packages as a GitHub release.
 
+Packages are made for 64-bit Intel/AMD (`amd64`) and 64-bit ARM (`arm64`). `make dist` builds
+them for the machine it runs on; `make dist-arm64` builds the ARM ones into the same `dist/` in
+an emulated Ubuntu 22.04 container (slow: up to an hour), and `make test-dist-arm64` tests them.
+The release workflow builds each on a GitHub runner of that CPU instead.
+
 ## Use
 
 | Default shortcut | Action |

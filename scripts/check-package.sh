@@ -1,5 +1,6 @@
 #!/bin/sh
-# Installs the packages that DIST_DIR/SHA256SUMS lists and checks that clipy starts. Run it as
+# Installs the packages for this machine's CPU that DIST_DIR/SHA256SUMS lists, and checks that
+# clipy starts. Run it as
 # root in a clean, throwaway Ubuntu or Debian container: scripts/test-packages.sh does that for
 # each supported release, and so does the release workflow before it publishes anything.
 #   scripts/check-package.sh DIST_DIR
@@ -57,9 +58,10 @@ check_installed() {
 step "Checksums"
 cd "$DIST"
 sha256sum -c SHA256SUMS
-deb=$(awk '/\.deb$/ {print $2}' SHA256SUMS)
-tarball=$(awk '/\.tar\.gz$/ {print $2}' SHA256SUMS)
-[ -n "$deb" ] && [ -n "$tarball" ] || fail "SHA256SUMS lists no .deb or no .tar.gz"
+ARCH=$(dpkg --print-architecture)
+deb=$(awk '{print $2}' SHA256SUMS | grep "_$ARCH\.deb\$" || true)
+tarball=$(awk '{print $2}' SHA256SUMS | grep -- "-linux-$(uname -m)\.tar\.gz\$" || true)
+[ -n "$deb" ] && [ -n "$tarball" ] || fail "SHA256SUMS lists no .deb or no .tar.gz for $ARCH"
 VERSION=$(dpkg-deb -f "$deb" Version)
 
 # Copied to a folder that apt's _apt user and the test user can read, wherever DIST is mounted.
@@ -72,7 +74,7 @@ cd "$WORK"
 
 # In a subshell: os-release sets VERSION too.
 SYSTEM=$(. /etc/os-release && echo "$PRETTY_NAME")
-echo "clipy $VERSION on $SYSTEM"
+echo "clipy $VERSION on $SYSTEM, $ARCH"
 
 step "Install $deb with apt, without recommended packages"
 quiet apt-get update
