@@ -39,3 +39,9 @@ tempfile = "3"
 lto = true
 codegen-units = 1
 strip = true
+
+# arboard 3.7.0 with one fix in src/platform/linux/x11.rs: it advertises text/plain;charset=utf-8
+# and text/plain;charset=UTF-8 for text but served neither, so Chrome on GNOME Wayland pasted
+# nothing. Drop this and vendor/arboard once an arboard release serves them.
+[patch.crates-io]
+arboard = { path = "vendor/arboard" }

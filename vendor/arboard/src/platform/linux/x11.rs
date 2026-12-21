@@ -669,7 +669,15 @@ impl Inner {
 			trace!("Handling request for (probably) the clipboard contents.");
 			let data = self.selection_of(selection).data.read();
 			if let Some(data_list) = &*data {
-				success = match data_list.iter().find(|d| d.format == event.target) {
+				// TARGETS advertises both `text/plain;charset=utf-8` spellings for a UTF8_STRING, so
+				// serve them from it too. Without this, Wayland apps reading through XWayland (Chrome on
+				// GNOME asks for `text/plain;charset=UTF-8`) get nothing. Patched for Clipy; upstream
+				// arboard 3.7.0 only serves the exact format it stored.
+				let utf8_alias =
+					event.target == self.atoms.UTF8_MIME_0 || event.target == self.atoms.UTF8_MIME_1;
+				success = match data_list.iter().find(|d| {
+					d.format == event.target || (utf8_alias && d.format == self.atoms.UTF8_STRING)
+				}) {
 					Some(data) => {
 						self.server
 							.conn
