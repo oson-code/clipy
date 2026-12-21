@@ -25,7 +25,17 @@ login screen there.
 
 ## Install
 
-Ready-made `.deb` and `.tar.gz` packages: see [INSTALL.md](INSTALL.md).
+On Ubuntu, Linux Mint, Pop!_OS and Debian, install from the
+[OSONCODE APT repository](https://github.com/oson-code/apt), which brings the updates too:
+
+```bash
+sudo wget -qO /etc/apt/sources.list.d/osoncode.sources https://oson-code.github.io/apt/osoncode.sources
+sudo apt update
+sudo apt install clipy
+```
+
+[INSTALL.md](INSTALL.md) has the GNOME Wayland step, and the ready-made `.deb` and `.tar.gz`
+packages to download instead.
 
 To build from source, install the build dependencies (Ubuntu 22.04+, Mint 21+):
 

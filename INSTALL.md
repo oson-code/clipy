@@ -3,11 +3,26 @@
 Clipy keeps your clipboard history and snippets. Press <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>
 to open the menu at the mouse pointer, or click the clipboard icon in the top panel.
 
+## Install from the APT repository
+
+The easiest way on Ubuntu, Linux Mint, Pop!_OS and Debian: add the OSONCODE repository once, and
+new versions of Clipy arrive with your regular system updates.
+
+```bash
+sudo wget -qO /etc/apt/sources.list.d/osoncode.sources https://oson-code.github.io/apt/osoncode.sources
+sudo apt update
+sudo apt install clipy
+```
+
+Then do steps 2 and 3 of "Install the .deb package" below.
+
 ## Which file to download
+
+Or download a package from the release instead:
 
 | File | Use it when |
 |---|---|
-| `clipy_0.1.3_amd64.deb` | Ubuntu, Linux Mint, Pop!_OS, Debian. Easiest: apt installs everything it needs. |
+| `clipy_0.1.3_amd64.deb` | Ubuntu, Linux Mint, Pop!_OS, Debian. apt installs everything it needs. |
 | `clipy-0.1.3-linux-x86_64.tar.gz` | You want to install for your user only, without sudo. |
 
 Both are for 64-bit Intel/AMD PCs (x86_64).
@@ -82,7 +97,8 @@ Each file you downloaded should say `OK`.
 
 ## Update
 
-Install the new version the same way as the first time, over the old one. Then restart Clipy:
+From the APT repository, `sudo apt upgrade` updates Clipy with the rest of the system. Otherwise
+install the new version the same way as the first time, over the old one. Then restart Clipy:
 
 ```bash
 clipy --quit
@@ -95,7 +111,7 @@ On GNOME Wayland, log out and back in so GNOME Shell loads the new extension.
 
 | Installed with | Remove with |
 |---|---|
-| `.deb` | `sudo apt remove clipy` |
+| the APT repository or a `.deb` | `sudo apt remove clipy`. To stop using the repository too: `sudo rm /etc/apt/sources.list.d/osoncode.sources` |
 | `./install.sh` | `./install.sh --uninstall`, from the unpacked folder |
 | `sudo ./install.sh` | `sudo ./install.sh --uninstall` |
 
