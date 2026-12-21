@@ -1,0 +1,43 @@
+# Publishes the landing page (web/index.html) on GitHub Pages at https://oson-code.github.io/clipy
+# when it or the app icons change on master, or when run by hand from the Actions tab. The page
+# links to the latest release instead of naming a version, so a release does not need to update it.
+# Set up once, in the repository settings: Pages → Source: GitHub Actions.
+name: Pages
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "web/**"
+      - "resources/icons/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Make the site
+        run: |
+          mkdir site
+          cp -r web/. site/
+          cp resources/icons/app_256.png site/icon.png
+          cp resources/icons/app_32.png site/favicon.png
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

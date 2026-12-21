@@ -1,16 +1,11 @@
 # Pushing a version tag builds the packages for amd64 and arm64, each on a GitHub runner of that
-# CPU, tests them on each release they support, makes a GitHub release with them, and publishes
-# the landing page (web/index.html) on GitHub Pages at https://oson-code.github.io/clipy:
+# CPU, tests them on each release they support, and makes a GitHub release with them:
 #   git tag v0.1.0 && git push origin v0.1.0
 # The tag must match the version in Cargo.toml. The OSONCODE APT repository
-# (https://github.com/oson-code/apt) takes the .deb from the GitHub release. Set up once, in the
-# repository settings:
-#   Pages → Source: GitHub Actions
-#   Environments → github-pages → Deployment branches and tags: add the tag pattern v*
-#   Secrets and variables → Actions: APT_REPO_TOKEN, optional, to update the APT repository at
-#     once instead of within the hour (see that repository's README)
-# The GitHub release does not wait for Pages, so the packages are published even when Pages is
-# not set up.
+# (https://github.com/oson-code/apt) takes the .deb from the GitHub release. Optional, in the
+# repository settings: Secrets and variables → Actions: APT_REPO_TOKEN, to update the APT
+# repository at once instead of within the hour (see that repository's README).
+# The landing page is published by pages.yml, whenever it changes on master.
 name: Release
 
 on:
@@ -140,26 +135,3 @@ jobs:
             exit 0
           fi
           gh api repos/oson-code/apt/dispatches -f event_type=release
-
-  pages:
-    needs: test
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v5
-      - name: Make the landing page
-        run: |
-          mkdir site
-          cp -r web/. site/
-          cp resources/icons/app_256.png site/icon.png
-          cp resources/icons/app_32.png site/favicon.png
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-      - id: deploy
-        uses: actions/deploy-pages@v4
