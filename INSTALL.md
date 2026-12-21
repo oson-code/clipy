@@ -22,8 +22,8 @@ Or download a package from the release instead:
 
 | File | Use it when |
 |---|---|
-| `clipy_0.1.3_amd64.deb` or `clipy_0.1.3_arm64.deb` | Ubuntu, Linux Mint, Pop!_OS, Debian. apt installs everything it needs. |
-| `clipy-0.1.3-linux-x86_64.tar.gz` or `clipy-0.1.3-linux-aarch64.tar.gz` | You want to install for your user only, without sudo. |
+| `clipy_0.1.4_amd64.deb` or `clipy_0.1.4_arm64.deb` | Ubuntu, Linux Mint, Pop!_OS, Debian. apt installs everything it needs. |
+| `clipy-0.1.4-linux-x86_64.tar.gz` or `clipy-0.1.4-linux-aarch64.tar.gz` | You want to install for your user only, without sudo. |
 
 Pick the one for your computer's processor: `amd64` and `x86_64` for 64-bit Intel and AMD PCs,
 `arm64` and `aarch64` for 64-bit ARM, such as a Raspberry Pi 4 or 5 with the 64-bit system, an
@@ -48,7 +48,7 @@ gear button on the login screen there.
 1. Open a terminal in the folder with the download and run:
 
    ```bash
-   sudo apt install ./clipy_0.1.3_amd64.deb     # or ./clipy_0.1.3_arm64.deb
+   sudo apt install ./clipy_0.1.4_amd64.deb     # or ./clipy_0.1.4_arm64.deb
    ```
 
    Keep the `./`: it tells apt to use the file instead of searching online for it.
@@ -69,8 +69,8 @@ gear button on the login screen there.
 1. Unpack it and run the installer:
 
    ```bash
-   tar xzf clipy-0.1.3-linux-x86_64.tar.gz      # or clipy-0.1.3-linux-aarch64.tar.gz
-   cd clipy-0.1.3-linux-x86_64                  # or clipy-0.1.3-linux-aarch64
+   tar xzf clipy-0.1.4-linux-x86_64.tar.gz      # or clipy-0.1.4-linux-aarch64.tar.gz
+   cd clipy-0.1.4-linux-x86_64                  # or clipy-0.1.4-linux-aarch64
    ./install.sh
    ```
 
